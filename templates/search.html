@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}搜尋{% endblock %}
+
+{% block content %}
+<h1>搜尋資料</h1>
+
+<form method="get" action="{{ url_for('search') }}" class="mb-3">
+    <div class="input-group">
+        <!-- 搜尋條件下拉選單 -->
+        <select name="target" class="form-select me-2" style="max-width: 140px;">
+            <option value="all" {% if target=='all' %}selected{% endif %}>全部</option>
+            <option value="title" {% if target=='title' %}selected{% endif %}>標題</option>
+            <option value="description" {% if target=='description' %}selected{% endif %}>描述</option>
+        </select>
+
+        <!-- 關鍵字輸入框 -->
+        <input type="text" name="q" class="form-control me-2" placeholder="輸入關鍵字..." value="{{ q }}">
+        
+        <button type="submit" class="btn btn-primary">搜尋</button>
+    </div>
+</form>
+
+{% if q %}
+    <h5 class="mt-3">搜尋結果：{{ items|length }} 筆</h5>
+    {% if items %}
+        <ul class="list-group mt-2">
+            {% for item in items %}
+            <li class="list-group-item">
+                <a href="{{ url_for('detail', item_id=item.id) }}"><strong>{{ item.title }}</strong></a>
+                <p class="mb-1 text-muted">{{ item.category or '未分類' }} · {{ item.created_at.strftime('%Y-%m-%d') }}</p>
+                <small>{{ item.description[:100] }}{% if item.description|length > 100 %}...{% endif %}</small>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="mt-3">找不到符合「{{ q }}」的資料。</p>
+    {% endif %}
+{% else %}
+    <p class="mt-3 text-muted">請輸入關鍵字開始搜尋。</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ item.title }}{% endblock %}
+
+{% block content %}
+<h1>{{ item.title }}</h1>
+<p><small>分類：{{ item.category or '未分類' }} | 建立：{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</small></p>
+<div class="mb-3">{{ item.description }}</div>
+<a href="/" class="btn btn-secondary">返回首頁</a>
+{% endblock %}

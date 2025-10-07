@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ '編輯項目' if item else '新增項目' }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>
+                    <i class="fas fa-{{ 'edit' if item else 'plus' }}"></i>
+                    {{ '編輯項目' if item else '新增項目' }}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">標題 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="title" name="title" 
+                               value="{{ item.title if item else '' }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="category" class="form-label">分類</label>
+                        <input type="text" class="form-control" id="category" name="category" 
+                               value="{{ item.category if item else '' }}"
+                               placeholder="例如：技術、生活、工作">
+                        <div class="form-text">留空則為未分類</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">描述</label>
+                        <textarea class="form-control" id="description" name="description" rows="6"
+                                  placeholder="輸入項目的詳細描述...">{{ item.description if item else '' }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="published" name="published"
+                                   {% if not item or item.published %}checked{% endif %}>
+                            <label class="form-check-label" for="published">
+                                <strong>公開發佈</strong>
+                            </label>
+                            <div class="form-text">勾選後項目將在前台顯示</div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i>
+                                {{ '更新項目' if item else '建立項目' }}
+                            </button>
+                            <a href="{{ url_for('admin_items') }}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> 取消
+                            </a>
+                        </div>
+                        
+                        {% if item %}
+                        <div>
+                            <form method="POST" action="{{ url_for('admin_delete_item', item_id=item.id) }}" 
+                                  style="display: inline;" 
+                                  onsubmit="return confirm('確定要刪除此項目嗎？此操作無法復原！')">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> 刪除項目
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                </form>
+                
+                {% if item %}
+                <hr class="my-4">
+                <div class="row">
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <strong>項目 ID：</strong>{{ item.id }}<br>
+                            <strong>建立時間：</strong>{{ item.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                        </small>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <a href="{{ url_for('detail', item_id=item.id) }}" class="btn btn-outline-info btn-sm" target="_blank">
+                            <i class="fas fa-external-link-alt"></i> 預覽項目
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加 Font Awesome 圖標 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<script>
+// 自動儲存草稿功能 (可選)
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const inputs = form.querySelectorAll('input, textarea');
+    
+    // 載入草稿
+    inputs.forEach(input => {
+        const saved = localStorage.getItem('draft_' + input.name);
+        if (saved && !input.value) {
+            input.value = saved;
+        }
+    });
+    
+    // 儲存草稿
+    inputs.forEach(input => {
+        input.addEventListener('input', function() {
+            localStorage.setItem('draft_' + this.name, this.value);
+        });
+    });
+    
+    // 清除草稿
+    form.addEventListener('submit', function() {
+        inputs.forEach(input => {
+            localStorage.removeItem('draft_' + input.name);
+        });
+    });
+});
+</script>
+{% endblock %}

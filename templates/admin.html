@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}管理後台{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>管理後台</h1>
+
+    <!-- 建立新項目 -->
+    <form method="POST" class="border p-3 mb-4 bg-light rounded">
+        <input type="hidden" name="action" value="create">
+        <div class="mb-2">
+            <label>標題：</label>
+            <input type="text" name="title" class="form-control" required>
+        </div>
+        <div class="mb-2">
+            <label>分類：</label>
+            <input type="text" name="category" class="form-control">
+        </div>
+        <div class="mb-2">
+            <label>描述：</label>
+            <textarea name="description" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="form-check mb-2">
+            <input type="checkbox" name="publish" id="publish" class="form-check-input">
+            <label for="publish" class="form-check-label">公開顯示</label>
+        </div>
+        <button type="submit" class="btn btn-success">建立項目</button>
+    </form>
+
+    <h3>現有項目</h3>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>標題</th>
+                <th>分類</th>
+                <th>建立時間</th>
+                <th>狀態</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <form method="POST">
+                    <td>{{ item.id }}<input type="hidden" name="id" value="{{ item.id }}"></td>
+                    <td><input type="text" name="title" class="form-control" value="{{ item.title }}"></td>
+                    <td><input type="text" name="category" class="form-control" value="{{ item.category }}"></td>
+                    <td>{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <input type="checkbox" name="publish" {% if item.published %}checked{% endif %}>
+                    </td>
+                    <td>
+                        <button type="submit" name="action" value="update" class="btn btn-primary btn-sm">更新</button>
+                        <button type="submit" name="action" value="delete" class="btn btn-danger btn-sm" onclick="return confirm('確定要刪除？');">刪除</button>
+                    </td>
+                </form>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="/" class="btn btn-secondary mt-3">返回前台</a>
+</div>
+{% endblock %}
